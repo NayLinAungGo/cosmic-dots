@@ -25,7 +25,6 @@ shopt -s histappend		# Append to history, don't overwrite it
 	{ [ -f "$HOME/.bash_aliases" ] && \
 		source "$HOME/.bash_aliases"; }
 
-
 # Enable programmable completion features 
 shopt -oq posix || {
 	[ -f /usr/share/bash-completion/bash_completion ] && \
@@ -35,10 +34,10 @@ shopt -oq posix || {
 		source /etc/bash_completion;
 }
 
-
 # make LESS(1) more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && \
 	eval "$(SHELL=/bin/sh lesspipe)"
+
 
 # set variable identifying the chroot you work in (used in the prompt below)
 [ -z "${debian_chroot:-}" ] && \
@@ -53,18 +52,38 @@ esac
 # colored prompt, if the terminal has the capability
 force_color_prompt=yes
 
-[ -n "$force_color_prompt" ] && [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null && {
+if [ -n "$force_color_prompt" ] && [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
 	# If color is supported; assume it's compliant with Ecma-48
 	color_prompt=yes
-} || { 
+else
 	color_prompt=
-}
+fi
 
-[ "$color_prompt" = yes ] && \
-	PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ ' \
-|| \
+if [ "$color_prompt" = yes ]; then
+	PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+else
 	PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+
+# Git status on prompt
+command -v "git" > /dev/null 2>&1 && {
+	[ -f /etc/bash_completion.d/git-prompt ] && \
+	  . /etc/bash_completion.d/git-prompt
+
+	export GIT_PS1_SHOWDIRTYSTATE='y'
+	export GIT_PS1_SHOWSTASHSTATE='y'
+	export GIT_PS1_SHOWUNTRACKEDFILES='y'
+	export GIT_PS1_DESCRIBE_STYLE='contains'
+	export GIT_PS1_SHOWUPSTREAM='auto'
+
+	if [ "$color_prompt" = yes ]; then
+        PS1="${PS1%???}"'\[\033[00m\]$(__git_ps1 " (%s)")\[\033[00m\]\$ '
+    else
+        PS1="${PS1%???}"'$(__git_ps1 " (%s)")\$ '
+    fi
+}
 unset color_prompt force_color_prompt
+
 
 # colored GCC warnings and errors
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
