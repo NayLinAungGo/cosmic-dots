@@ -5,14 +5,6 @@
 # for ssh logins, install and configure the libpam-umask package.
 #umask 022
 
-# if running bash include .bashrc if it exists
-[ -n "$BASH_VERSION" ] && (
-	[ -f "$HOME/.bashrc" ] && \
-		source "$HOME/.bashrc" ) \
-	|| (
-	[ -f "${XDG_CACHE_HOME:-$HOME/.cache}/bash/bashrc" ] && \
-		source "${XDG_CACHE_HOME:-$HOME/.cache}/bash/bashrc" )
-
 # set PATH so it includes user's private bin if it exists
 [ -d "$HOME/bin" ] && \
 	PATH="$HOME/bin:$PATH"
@@ -20,6 +12,30 @@
 # set PATH so it includes user's private bin if it exists
 [ -d "$HOME/.local/bin" ] && \
 	PATH="$HOME/.local/bin:$PATH"
+
+# set PATH so it includes flatpak bin if it exists
+[ -d "$HOME/.local/share/flatpak/exports/bin" ] && \
+	PATH="$PATH:$HOME/.local/share/flatpak/exports/bin"
+
+# set MANPATH so it includes local directory if it exists
+[ -d "$HOME/.local/share/man" ] && \
+	export MANPATH="$HOME/.local/share/man:$MANPATH"
+
+# set PATH and MANPATH so it includes TeX Live directory if it exists
+[ -d "/usr/local/texlive/2026/bin/x86_64-linux" ] && \
+	PATH="/usr/local/texlive/2026/bin/x86_64-linux:$PATH"
+[ -d "/usr/local/texlive/2026/texmf-dist/doc/man" ] && \
+	export MANPATH="/usr/local/texlive/2026/texmf-dist/doc/man:$MANPATH"
+
+# if running bash include .bashrc if it exists
+[ -n "$BASH_VERSION" ] && {
+	if [ -f "$HOME/.bashrc" ]; then
+		. "$HOME/.bashrc"
+	elif [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc" ]; then
+		. "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc"
+	fi
+}
+
 
 # Default programs:
 export EDITOR="vim"
