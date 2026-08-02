@@ -1,0 +1,48 @@
+set sandbox none
+set statusbar-h-padding 0
+set statusbar-v-padding 0
+set page-padding 1
+set selection-clipboard clipboard
+
+map u scroll half-up
+map d scroll half-down
+map D toggle_page_mode
+
+map [fullscreen] u scroll half-up
+map [fullscreen] d scroll half-down
+map [fullscreen] D toggle_page_mode
+
+set font "Monospace 10"
+
+# based on zathura-gruvbox
+set completion-bg               "rgba(80,73,69,1)"     # bg2
+set completion-fg               "rgba(235,219,178,1)"  # fg
+set completion-group-bg         "rgba(60,56,54,1)"     # bg1
+set completion-group-fg         "rgba(146,131,116,1)"  # gray
+set completion-highlight-bg     "rgba(131,165,152,1)"  # bright:blue
+set completion-highlight-fg     "rgba(80,73,69,1)"     # bg2
+
+# Define the color in index mode
+set index-bg                    "rgba(39,39,39,0.5)"
+set index-fg                    "rgba(192,192,192,1)"
+set index-active-bg             "rgba(131,165,152,1)"
+set index-active-fg             "rgba(80,73,69,1)"
+
+set inputbar-bg                 "rgba(40,40,40,1)"
+set inputbar-fg                 "rgba(235,219,178,1)"
+
+set statusbar-bg                "rgba(39,39,39,1)"
+set statusbar-fg                "rgba(192,192,192,1)"
+
+set highlight-color             "rgba(250,189,47,0.5)" # bright:yellow
+set highlight-active-color      "rgba(254,128,25,0.5)" # bright:orange
+
+set default-bg                  "rgba(39,39,39,0.9)"
+set default-fg                  "rgba(255,255,255,1)"
+set render-loading              true
+set render-loading-bg           "rgba(40,40,40,1)"
+set render-loading-fg           "rgba(255,255,255,1)"
+
+set recolor-lightcolor          "rgba(39,39,39,0)"
+set recolor-darkcolor           "rgba(255,255,255,1)"
+set recolor-keephue             "true"
