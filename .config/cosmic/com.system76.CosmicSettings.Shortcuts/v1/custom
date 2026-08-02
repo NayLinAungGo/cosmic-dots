@@ -1,0 +1,370 @@
+{
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "s",
+        description: Some("Telegram"),
+    ): Spawn("/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=Telegram org.telegram.desktop"),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "p",
+        description: Some("pass-otp-menu"),
+    ): Spawn("/home/nay/.local/scripts/pass-otp-menu"),
+    (
+        modifiers: [
+            Ctrl,
+            Alt,
+        ],
+        key: "0",
+    ): System(DisplayToggle),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "F8",
+    ): System(PlayPause),
+    (
+        modifiers: [
+            Super,
+            Alt,
+            Shift,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Alt,
+            Shift,
+        ],
+        key: "w",
+        description: Some("LibreOffice Writer"),
+    ): Spawn("libreoffice --writer"),
+    (
+        modifiers: [
+            Super,
+            Alt,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [],
+        key: "Print",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Shift,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+            Shift,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "F9",
+    ): System(PlayNext),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "F7",
+    ): System(PlayPrev),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Shift,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "m",
+        description: Some("Spotify"),
+    ): Spawn("/usr/bin/flatpak run --branch=stable --arch=x86_64 com.spotify.Client --enable-features=UseOzonePlatform --ozone-platform=wayland"),
+    (
+        modifiers: [
+            Super,
+        ],
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "period",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "v",
+        description: Some("fuzzel Clipboard"),
+    ): Spawn("/home/nay/.local/scripts/cliphist/cliphist-fuzzel-img"),
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "a",
+        description: Some("Google Chat"),
+    ): Spawn("/usr/bin/flatpak run --command=/app/bin/chrome com.google.Chrome --profile-directory=Default --app-id=mdpkiolbdkhdjpekfbkbmhigcaggjagi"),
+    (
+        modifiers: [],
+        key: "XF86Tools",
+        description: Some("Cosmic Settings"),
+    ): Spawn("/usr/bin/cosmic-settings"),
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "f",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+            Shift,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "b",
+        description: Some("Google Chrome"),
+    ): Spawn("/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=/app/bin/chrome com.google.Chrome --hide-crash-restore-bubble"),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+        ],
+        key: "Up",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [],
+        key: "XF86Launch2",
+        description: Some("Clipboard Cosmic Screenshot"),
+    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot)\" | wl-copy"),
+    (
+        modifiers: [
+			Shift,
+		],
+        key: "XF86Launch2",
+        description: Some("Clipboard Cosmic Screenshot Non-interactive"),
+    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot --interactive=false)\" | wl-copy"),
+    (
+        modifiers: [
+			Ctrl,
+		],
+        key: "XF86Launch2",
+        description: Some("Clipboard Cosmic Screenshot Tesseract"),
+    ): Spawn("cosmic-screenshot | tesseract stdin stdout -l eng+mya | wl-copy"),
+    (
+        modifiers: [],
+        key: "XF86Display",
+    ): System(DisplayToggle),
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "minus",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "comma",
+    ): Minimize,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Shift,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "equal",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Alt,
+            Shift,
+        ],
+        key: "p",
+        description: Some("LibreOffice Impress"),
+    ): Spawn("libreoffice --impress"),
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Alt,
+            Shift,
+        ],
+        key: "x",
+        description: Some("LibreOffice Calc"),
+    ): Spawn("libreoffice --calc"),
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+        ],
+        key: "XF86TouchpadToggle",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+            Shift,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Ctrl,
+            Shift,
+        ],
+        key: "Right",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+        ],
+        key: "Left",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+            Alt,
+        ],
+        key: "s",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "Down",
+    ): Disable,
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "e",
+    ): System(HomeFolder),
+    (
+        modifiers: [
+            Super,
+            Shift,
+        ],
+        key: "z",
+        description: Some("Zoom Workplace"),
+    ): Spawn("/usr/bin/flatpak run --branch=master --arch=x86_64 --command=zoom us.zoom.Zoom"),
+}

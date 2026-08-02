@@ -1,0 +1,9 @@
+(
+    rules: "",
+    model: "pc104",
+    layout: "us,mm",
+    variant: ",",
+    options: Some("caps:escape_shifted_capslock,compose:ralt,altwin:prtsc_rwin"),
+    repeat_delay: 600,
+    repeat_rate: 25,
+)
