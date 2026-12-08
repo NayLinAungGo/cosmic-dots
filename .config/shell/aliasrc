@@ -59,5 +59,4 @@ alias \
 	fps='flatpak ps' \
 	fka='flatpak kill'
 
-# My diary
 alias journal='cd "${XDG_DOCUMENTS_DIR:-$HOME/Documents}/journal" && ${VISUAL:-vim} .'

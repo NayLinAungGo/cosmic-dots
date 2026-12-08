@@ -224,14 +224,14 @@
         modifiers: [],
         key: "XF86Launch2",
         description: Some("Clipboard Cosmic Screenshot"),
-    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot)\" | wl-copy"),
+    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot)\" | wl-copy --primary"),
     (
         modifiers: [
 			Shift,
 		],
         key: "XF86Launch2",
         description: Some("Clipboard Cosmic Screenshot Non-interactive"),
-    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot --interactive=false)\" | wl-copy"),
+    ): Spawn("/usr/bin/cat \"$(cosmic-screenshot --interactive=false --save-dir /home/nay/Pictures/Screenshots)\" | wl-copy --primary"),
     (
         modifiers: [
 			Ctrl,

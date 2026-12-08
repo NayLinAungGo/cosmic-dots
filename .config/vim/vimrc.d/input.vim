@@ -1,5 +1,5 @@
 let mapleader =" "
-set keymap=burmese iminsert=0
+" set keymap=burmese iminsert=0
 
 " Escape insert mode:
 	inoremap jk <Esc>
@@ -28,6 +28,7 @@ set keymap=burmese iminsert=0
 
 " Auto-closing braces:
 	inoremap {<CR> {<CR>}<Esc>O
+	inoremap {%<CR> {<CR>}<Esc><up>a%<CR>%<left>
 
 " Paste without replacing the buffer
 	xnoremap <Leader>p "_dP

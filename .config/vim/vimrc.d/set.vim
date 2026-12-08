@@ -21,3 +21,6 @@ set tabstop=4 shiftwidth=4
 
 " Splits open at the bottom and right
 	set splitbelow splitright
+
+set wildignore+=*.png,*.jpg,*.gif,*.jpeg,*.mp4
+set wildignore+=*.pdf,*.zip,*.tar.*
