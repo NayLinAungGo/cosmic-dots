@@ -1,0 +1,483 @@
+# tlmgr(1) aliases completion                          -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+__tlmgr_installed_packages() {
+    local tlpdb_path="$(kpsewhich -var-value TEXMFROOT)/tlpkg/texlive.tlpdb"
+
+    [[ -f "$tlpdb_path" ]] || return 1
+
+    grep '^name ' "$tlpdb_path" | \
+        cut -d ' ' -f2 | \
+        grep "$cur" | \
+        grep -v '^00.'
+}
+
+__tlmgr_all_packages() {
+    local tlpdb_paths=( "$(kpsewhich -var-value TEXMFROOT)"/tlpkg/texlive.tlpdb.main.* )
+    local tlpdb_path="${tlpdb_paths[0]}"
+
+    [[ -f "$tlpdb_path" ]] || return 1
+
+    grep '^name ' "$tlpdb_path" | \
+        cut -d ' ' -f2 | \
+        grep "$cur" | \
+        grep -v '^00'
+}
+
+_tlmgr() {
+    local cur prev words cword
+    _init_completion || return
+
+    local GLOBAL_OPTIONS='
+      --repository
+      --gui
+      --gui-lang
+      --command-logfile
+      --debug-translation
+      --machine-readable
+      --no-execute-actions
+      --package-logfile
+      --pause
+      --persistent-downloads
+      --no-persistent-downloads
+      --pin-file
+      --usermode
+      --usertree
+      --verify-repo
+    '
+
+    local ACTIONS=(
+      "backup"
+      "bug"
+      "candidates"
+      "check"
+      "conf"
+      "dump-tlpdb"
+      "generate"
+      "get-mirror"
+      "gui"
+      "info"
+      "init-usertree"
+      "install"
+      "key"
+      "option"
+      "paper"
+      "path"
+      "pinning"
+      "platform"
+      "postaction"
+      "recreate-tlpdb"
+      "remove"
+      "repository"
+      "restore"
+      "search"
+      "shell"
+      "update"
+      "version"
+    )
+
+    local HIDDEN_ACTIONS=(
+      "xdvi"
+      "pdftex"
+      "dvips"
+      "dvipdfmx"
+      "context"
+      "psutils"
+    )
+
+    local PLATFORMS='
+      aarch64-linux
+      amd64-freebsd
+      amd64-netbsd
+      armhf-linux
+      i386-freebsd
+      i386-linux
+      i386-netbsd
+      i386-solaris
+      universal-darwin
+      windows
+      x86_64-cygwin
+      x86_64-darwinlegacy
+      x86_64-linux
+      x86_64-linuxmusl
+      x86_64-solaris
+    '
+
+    local command i
+    for (( i=1; i < ${#words[@]}; i++ )); do
+        [[ " ${ACTIONS[*]} ${HIDDEN_ACTIONS[*]} " == *" ${words[i]} "* ]] && {
+            command=${words[i]}
+            break
+        }
+    done
+
+    [[ $prev == --* ]] && {
+        case $prev in
+            --repository|--package-logfile|--dest|--localcfg)
+                COMPREPLY=( $( compgen -f -- "$cur" ) )
+                return 0
+                ;;
+            --backupdir)
+                COMPREPLY=( $( compgen -d -- "$cur" ) )
+                return 0
+                ;;
+        esac
+    }
+
+    # Suggest arguments
+    [[ $cur == -* || ( -v command && $cword -le $i ) ]] && {
+        case ${command-} in
+            install)
+                COMPREPLY=( $( compgen -W '
+                  --dry-run
+                  --file
+                  --force
+                  --no-depends
+                  --no-depends-at-all
+                  --reinstall
+                  --with-doc
+                  --with-src
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            info|list)
+                COMPREPLY=( $( compgen -W '
+                  --list
+                  --only-installed
+                  --only-remote
+                  --data
+                  --json
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            remove|uninstall)
+                COMPREPLY=( $( compgen -W '
+                  --backup
+                  --backupdir
+                  --no-depends
+                  --no-depends-at-all
+                  --force
+                  --dry-run
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            update)
+                COMPREPLY=( $( compgen -W '
+                  --all
+                  --self
+                  --dry-run
+                  --list
+                  --exclude
+                  --no-auto-remove
+                  --no-auto-install
+                  --reinstall-forcibly-removed
+                  --backup
+                  --backupdir
+                  --no-depends
+                  --no-depends-at-all
+                  --force
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            backup)
+                COMPREPLY=( $( compgen -W '
+                  --backupdir
+                  --all
+                  --clean
+                  --dry-run
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            check)
+                COMPREPLY=( $( compgen -W '
+                    --use-svn
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            option)
+                [[ $prev != key ]] && {
+                    COMPREPLY=( $( compgen -W '--json' -- "$cur" ) )
+                }
+                return 0
+                ;;
+            paper)
+                [[ $prev == paper ]] && {
+                    COMPREPLY=( $( compgen -W '--json'-- "$cur" ) )
+                }
+                return 0
+                ;;
+            xdvi|pdftex|dvips|dvipdfmx|context|psutils)
+                [[ $prev == paper ]] && {
+                    COMPREPLY=( $( compgen -W '--list'-- "$cur" ) )
+                }
+                return 0
+                ;;
+            platform)
+                COMPREPLY=( $( compgen -W '
+                  --dry-run
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            postaction)
+                COMPREPLY=( $( compgen -W '
+                  --fileassocmode
+                  --all
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            restore)
+                COMPREPLY=( $( compgen -W '
+                  --all
+                  --backupdir
+                  --dry-run
+                  --force
+                  --json
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            search)
+                COMPREPLY=( $( compgen -W '
+                  --file
+                  --all
+                  --global
+                  --word
+                  --json
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            gui)
+                COMPREPLY=( $( compgen -W '
+                  -background
+                  -font
+                  -foreground
+                  -geometry
+                  -xrm
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            *)
+                COMPREPLY=( $( compgen -W '
+                  -? -h --help
+                  --version
+                  '"$GLOBAL_OPTIONS" -- "$cur" ) )
+                return 0
+                ;;
+        esac
+        return
+    }
+
+    # ACTION specific command arguments
+    if [[ -v command ]]; then
+        case $command in
+            backup|remove|uninstall|update)
+                COMPREPLY=( $( compgen -W "$(__tlmgr_installed_packages)" -- "$cur" ) )
+                return 0
+                ;;
+            install|candidates)
+                COMPREPLY=( $( compgen -W "$(__tlmgr_all_packages)" -- "$cur" ) )
+                return 0
+                ;;
+            info|list)
+                if [[ $prev == --data ]]; then
+                    COMPREPLY=( $( compgen -W '
+                      name
+                      category
+                      localrev
+                      remoterev
+                      shortdesc
+                      longdesc
+                      installed
+                      size
+                      relocatable
+                      depends
+                      '"$(echo {,l,r}cat-{version,date,license,contact-{home,repository,support,bugs,announce,development}})" -- "$cur" ) )
+                else
+                    COMPREPLY=( $( compgen -W "$(__tlmgr_all_packages)" -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            conf)
+                if [[ $cur == .* || $cur == /* || $cur == ~* ]]; then
+                    _filedir "cnf"
+                else
+                    COMPREPLY=( $( compgen -W '
+                      texmf
+                      tlmgr
+                      udpmap
+                      auxtrees
+                      ' -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            check)
+                COMPREPLY=( $( compgen -W '
+                  all
+                  depends
+                  executes
+                  files
+                  runfiles
+                  texmfdbs
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            key)
+                if [[ $prev == add ]]; then
+                    COMPREPLY=( $( compgen -f -- "$cur" ) )
+                else
+                    COMPREPLY=( $( compgen -W '
+                      list
+                      add
+                      remove
+                      ' -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            option)
+                if [[ $prev == --json ]]; then
+                    COMPREPLY=( $( compgen -W '
+                        show
+                        showall help
+                        ' -- "$cur" ) )
+                else
+                    COMPREPLY=( $( compgen -W '
+                      repository
+                      formats
+                      postcode
+                      docfiles
+                      srcfiles
+                      backupdir
+                      autobackup
+                      sys_bin
+                      sys_man
+                      sys_info
+                      desktop_integration
+                      fileassocs
+                      multiuser
+                      ' -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            paper)
+                [[ $prev != --json ]] && {
+                    COMPREPLY=( $( compgen -W '
+                      a4
+                      letter
+                      ' -- "$cur" ) );
+                }
+                return 0
+                ;;
+            xdvi|pdftex|dvips|dvipdfmx|context|psutils)
+                [[ $prev == $command ]] && {
+                    COMPREPLY=( $( compgen -W 'paper' -- "$cur" ) );
+                    return 0
+                }
+                [[ $prev == $paper ]] && {
+                    COMPREPLY=( $( compgen -W '
+                      a4
+                      letter
+                      ' -- "$cur" ) );
+                    return 0
+                }
+                    COMPREPLY=( $( compgen -W '
+                      a4
+                      letter
+                      ' -- "$cur" ) )
+                return 0
+                ;;
+            path)
+                COMPREPLY=( $( compgen -W '
+                  add
+                  remove
+                  ' -- "$cur" ) );
+                return 0
+                ;;
+            pinning)
+                [[ $prev == $command ]] && {
+                    COMPREPLY=( $( compgen -W '
+                      show
+                      add
+                      remove
+                      ' -- "$cur" ) );
+                    return 0
+                }
+                [[ $prev == show ]] && return 0
+                [[ $prev =~ add|remove ]] && {
+                    COMPREPLY=( $( compgen -W '
+                      main
+                      ' -- "$cur" ) );
+                    return 0
+                }
+                COMPREPLY=( $( compgen -W "$(__tlmgr_all_packages)" -- "$cur" ) )
+                return 0
+                ;;
+            platform)
+                if [[ $prev =~ list|add|remove|set ]]; then
+                    [[ $prev == set ]] && PLATFORMS+=' auto'
+                    COMPREPLY=( $( compgen -W "$PLATFORMS" -- "$cur" ) )
+                else
+                    COMPREPLY=( $( compgen -W '
+                      list
+                      add
+                      remove
+                      set
+                      ' -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            postaction)
+                if [[ $prev =~ install|remove ]]; then
+                    COMPREPLY=( $( compgen -W '
+                        shortcut
+                        fileassoc
+                        script' -- "$cur" ) )
+                else
+                    COMPREPLY=( $( compgen -W '
+                      install
+                      remove
+                      ' -- "$cur" ) )
+                fi
+                return 0
+                ;;
+            repository)
+                COMPREPLY=( $( compgen -W '
+                  list
+                  list
+                  add
+                  remove
+                  set
+                  status
+                  ' -- "$cur" ))
+                return 0
+                ;;
+            shell)
+                [[ $prev == load ]] && {
+                    COMPREPLY=( $( compgen -W '
+                      local
+                      remote
+                      ' -- "$cur" ))
+                    return 0;
+                }
+                COMPREPLY=( $( compgen -W '
+                  protocol
+                  help
+                  version
+                  quit end bye byebye EOF
+                  restart
+                  load
+                  save
+                  get
+                  ' -- "$cur" ))
+                return 0
+                ;;
+        esac
+    else
+        # no command yet, show what commands we have
+        COMPREPLY=( $( compgen -W '${ACTIONS[@]}' -- "$cur" ) )
+    fi
+
+    return 0
+} &&
+complete -F _tlmgr tlmgr
+
+# vim: tabstop=4 softtabstop=4 expandtab filetype=sh

@@ -1,0 +1,75 @@
+# flatpak list alias completion                        -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+__flathub_packages() {
+    flatpak --columns=application list 2>/dev/null | tail +1   
+}
+
+_flatpak_list() {
+    local cur prev words cword
+    _init_completion -n := || return
+
+    [[ $cur == *=* ]] && {
+        [[ $cur == --columns=* ]] && {
+            local COLUMN_OPTIONS=(
+                name description application arch branch runtime version
+                ref origin installation
+                active latest size options all
+                help
+            )
+            local val="${cur#--columns=}"
+            local prefix=""; [[ $val == *,* ]] && prefix="${val%,*},"
+
+            local filtered_opts=()
+            for opt in "${COLUMN_OPTIONS[@]}"; do
+                [[ "$val" == *,* ]] && \
+                    [[ "$opt" == "all" || "$opt" == "help" ]] && continue
+
+                [[ ! ",$val," == *",$opt,"* ]] && \
+                    filtered_opts+=("$opt")
+            done
+
+            COMPREPLY=( $(compgen -P "$prefix" -W "${filtered_opts[*]}" -- "${val##*,}") )
+
+            compopt -o nospace
+            return 0
+        }
+        return 0
+    }
+
+    [[ $cur == -* ]] && {
+        COMPREPLY=( $( compgen -W '
+          -? -h --help
+          -u --user --system
+          --installation=
+          --arch=
+          -d --show-details
+          --app-runtime=
+          -a --all
+          --app-runtime
+          -v --verbose
+          --ostree-verbose
+          --columns=
+          ' -- "$cur" ) )
+        compopt -o nospace
+
+        [[ ${#COMPREPLY[@]} -eq 1 ]] && {
+            case ${COMPREPLY[0]} in
+                '--installation=' | '--arch=' | '--app-runtime=' | '--columns=' )
+                    return 0
+                    ;;
+                * )
+                    COMPREPLY[0]+=" "
+                    return 0
+                    ;;
+            esac
+        }
+        return 0
+    }
+
+    return 0
+} &&
+complete -F _flatpak_list fls
+
+# ex: ts=4 sw=4 et filetype=sh

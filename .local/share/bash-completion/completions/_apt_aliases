@@ -1,0 +1,142 @@
+# apt(8) aliases completion                            -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+_apt_aliases()
+{
+    local cur prev words cword
+    _init_completion || return
+
+    local alias_cmd="$(alias "$1" 2>/dev/null | cut -d '=' -f2)"
+    [[ $alias_cmd != *apt* ]] && return
+    case "$1" in
+            ai) [[ $alias_cmd != *install* ]] && return; ;;
+            au) [[ $alias_cmd != *update* ]]  && return; ;;
+        ag|aug) [[ $alias_cmd != *upgrade* ]] && return; ;;
+           are) [[ $alias_cmd != *remove* ]]  && return; ;;
+           ase) [[ $alias_cmd != *search* ]]  && return; ;;
+           als) [[ $alias_cmd != *list* ]]    && return; ;;
+            ap) [[ $alias_cmd != *show* ]]    && return; ;;
+             *) return; ;;
+    esac; unset alias_cmd
+
+    local GENERIC_APT_GET_OPTIONS=(
+      -d --download-only
+      -y --assume-yes
+      --assume-no
+      -u --show-upgraded
+      -m --ignore-missing
+      -t --target-release
+      --download
+      --fix-missing
+      --ignore-hold
+      --upgrade
+      --only-upgrade
+      --allow-change-held-packages
+      --allow-remove-essential
+      --allow-downgrades
+      --print-uris
+      --trivial-only
+      --remove
+      --arch-only
+      --allow-unauthenticated
+      --allow-insecure-repositories
+      --install-recommends
+      --install-suggests
+      --no-install-recommends
+      --no-install-suggests
+      --fix-policy
+    )
+    local command i
+    for (( i = 0; i < ${#GENERIC_APT_GET_OPTIONS[@]}; i++ )); do
+        [[ ${GENERIC_APT_GET_OPTIONS[i]} == ${words[*]} ]] && \
+            unset '${GENERIC_APT_GET_OPTIONS[i]}'
+    done
+
+    case $prev in
+        -t|--target-release)
+            COMPREPLY=( $(compgen -W "$(apt-cache policy | grep -Eo 'a=[^,]*|n=[^,]*' | cut -f2- -d=)" -- "$cur") )
+            return 0
+            ;;
+    esac
+
+    [[ $cur == -* ]] && {
+        case "$1" in
+            ai|are|ag|aug)
+                COMPREPLY=( $( compgen -W '
+                  --show-progress
+                  --fix-broken
+                  --purge
+                  --verbose-versions
+                  --auto-remove
+                  -s --simulate --dry-run
+                  --download
+                  --fix-missing
+                  --fix-policy
+                  --ignore-hold
+                  --force-yes
+                  --trivial-only
+                  --reinstall --solver
+                  -t --target-release
+                  ''${GENERIC_APT_GET_OPTIONS[@]}' -- "$cur" ) )
+                return 0
+                ;;
+            au)
+                COMPREPLY=( $( compgen -W '
+                  --list-cleanup
+                  --print-uris
+                  --allow-insecure-repositories
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            ase)
+                COMPREPLY=( $( compgen -W '
+                  -n --names-only
+                  -f --full
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            als)
+                COMPREPLY=( $( compgen -W '
+                  --installed --upgradable 
+                  --manual-installed
+                  -v --verbose
+                  -a --all-versions
+                  -t --target-release
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+            ap)
+                COMPREPLY=( $( compgen -W '
+                  -a --all-versions
+                  ' -- "$cur" ) )
+                return 0
+                ;;
+        esac
+        return
+    }
+
+    case "$1" in
+        are)
+            COMPREPLY=( $(_xfunc dpkg _comp_dpkg_installed_packages "$cur") )
+            return 0
+            ;;
+        ai)
+            [[ $cur == .* || $cur == /* || $cur == ~* ]] && {
+                _filedir "deb"
+                return 0
+            }
+            COMPREPLY=( $(_xfunc apt-cache _apt_cache_packages -- "$cur") )
+            return 0
+            ;;
+        ap|als)
+            COMPREPLY=( $(_xfunc apt-cache _apt_cache_packages -- "$cur") )
+            return 0
+            ;;
+    esac
+
+    return 0
+} &&
+complete -F _apt_aliases ai au ag aug are ase als ap
+
+# vim: ts=4 sw=4 et filetype=sh

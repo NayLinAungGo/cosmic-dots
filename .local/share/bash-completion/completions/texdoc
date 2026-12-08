@@ -1,0 +1,47 @@
+# tlmgr aliases completion
+
+[ -z "$BASH_VERSION" ] && return
+
+__texdoc_manuals() {
+    local texdoc_path="$(kpsewhich -var-value TEXMFROOT)/texmf-dist/doc/latex"
+
+    [[ -d "$texdoc_path" ]] || return 1
+
+	find "$texdoc_path" \( -name "*.pdf" -o -name "*.txt" \) -printf '%f\n' | \
+		sed 's/....$//'
+}
+
+_texdoc() {
+    local cur prev words cword
+	_init_completion || return
+
+	[[ $cur == -* ]] && {
+		COMPREPLY=( $( compgen -W '
+		-w --view
+		-m --mixed
+		-l --list
+		-s --showall
+
+		-i --interact
+		-I --nointeract
+		-M --machine
+
+		-q --quiet
+		-v --verbose
+		-D --debug
+		-d
+		-c
+		
+		-h, --help
+		-V, --version
+		-f, --files
+		--just-view
+		--print-completion
+		' -- "$cur" ) )
+		return 0
+	}
+
+	COMPREPLY=( $( compgen -W "$(__texdoc_manuals)" -- "$cur" ) )
+	return 0
+} &&
+complete -F _texdoc texdoc

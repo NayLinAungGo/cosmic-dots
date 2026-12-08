@@ -1,0 +1,27 @@
+# flatpak search alias completion                      -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+__flatpak_ps() {
+    flatpak --columns=pid,application ps 2>/dev/null | tail +1 | tr '\t' '\n'
+}
+
+_flatpak_kill()
+{
+    local cur prev words cword
+    _init_completion -n := || return
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=( $( compgen -W '
+          -? -h --help
+          -v --verbose
+          --ostree-verbose
+          ' -- "$cur" ) )
+          return 0
+    fi
+        COMPREPLY=( $(compgen -W "$(__flatpak_ps)" -- "$cur") )
+    return 0
+} &&
+complete -F _flatpak_kill fka
+
+# ex: ts=4 sw=4 et filetype=sh

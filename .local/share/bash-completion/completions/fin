@@ -1,0 +1,74 @@
+# flatpak install alias completion                     -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+__flathub_installed_packages() {
+    flatpak --cached --columns=application remote-ls flathub 2>/dev/null | tail +1
+}
+
+_flatpak-install() {
+    local cur prev words cword
+    _init_completion -n := || return
+
+    [[ $cur == *=* ]] && {
+        [[ $cur == --arch=* ]] && {
+            COMPREPLY=( $(compgen -W 'aarch64 arm i386 x86_64' -- "${cur#--arch=}") );
+            return 0;
+        }
+        return 0;
+    }
+
+    [[ $cur == -* ]] && {
+        COMPREPLY=($(compgen -W '
+          -? -h --help
+          --bundle
+          --from
+          --reinstall
+          -u --user
+          --system
+          --installation=
+          --arch=
+          --subpath=
+          --gpg-file=
+          --no-deploy
+          --no-pull
+          --no-related
+          --no-deps
+          --or-update
+          --app
+          --runtime
+          --sideload-repo=
+          --include-sdk
+          --include-debug
+          -y --assumeyes
+          --noninteractive
+          -v --verbose
+          --ostree-verbose
+          ' -- "$cur"))
+          compopt -o nospace
+
+          [[ ${#COMPREPLY[@]} -eq 1 ]] && {
+              case ${COMPREPLY[0]} in
+                  '--installation=' | '--arch=' | '--subpath=' | '--gpg-file=' | '--sideload-repo=' )
+                      return 0
+                      ;;
+                  * )
+                      COMPREPLY[0]+=" "
+                      return 0
+                      ;;
+              esac
+          }
+          return 0
+    }
+
+    if [[ $cur == .* || $cur == /* || $cur == ~* ]]; then
+        _filedir "flatpakref"
+    else
+        COMPREPLY=($(compgen -W "$(__flathub_installed_packages)" -- "$cur"))
+    fi
+
+    return 0
+} &&
+complete -F _flatpak-install fin
+
+# ex: ts=4 sw=4 et filetype=sh

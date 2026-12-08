@@ -1,0 +1,64 @@
+# flatpak update alias completion                      -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+_flatpak_uninstall()
+{
+    local cur prev words cword
+    _init_completion -n := || return
+
+    if [[ "$cur" == --arch=* ]]; then
+        COMPREPLY=( $(compgen -W '
+          aarch64 arm i386 x86_64
+        ' -- "${cur#--arch=}") )
+        return 0
+    elif [[ "$cur" == *=* ]]; then
+        return 0
+    fi
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=( $( compgen -W '
+          -? -h --help
+          --keep-ref
+          -u --user
+          --system
+          --installation=
+          --arch=
+          --all
+          --unused
+          -y --assumeyes
+          --noninteractive
+          --app
+          --runtime
+          --no-related
+          --force-remove
+          --delete-data
+          -v --verbose
+          --ostree-verbose
+          ' -- "$cur" ) )
+        compopt -o nospace
+
+        if [[ ${#COMPREPLY[@]} -eq 1 ]]; then 
+            case ${COMPREPLY[0]} in
+                "--installation=" | "--arch=" )
+                      return 0
+                      ;;
+                  * )
+                      COMPREPLY[0]+=" "
+                      return 0
+                      ;;
+            esac
+        fi
+        return 0
+    fi
+
+    if [[ "$cur" == .* || "$cur" == /* || "$cur" == ~* ]]; then
+        _filedir "flatpakref"
+    else
+        COMPREPLY=( $( compgen -W "$(flatpak --columns=application list 2>/dev/null | tail +1)" -- "$cur" ) )
+    fi
+    return 0
+} &&
+complete -F _flatpak_uninstall fun
+
+# ex: ts=4 sw=4 et filetype=sh

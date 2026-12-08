@@ -1,0 +1,57 @@
+# flatpak search alias completion                      -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+_flatpak_search()
+{
+    local cur prev words cword
+    _init_completion -n := || return
+
+    if [[ "$cur" == *=* ]]; then
+        if [[ "$cur" == --columns=* ]]; then
+            COMPREPLY=( $(compgen -W '
+              all
+              branch
+              help
+              remotes
+              application
+              description
+              name
+              version
+              ' -- "${cur#--columns=}") )
+            return 0
+        fi
+        return 0
+    fi
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=( $( compgen -W '
+          -? -h --help
+          -u --user
+          --system
+          --installation=
+          -v --verbose
+          --ostree-verbose
+          --columns=
+          ' -- "$cur" ) )
+          compopt -o nospace
+
+          if [[ ${#COMPREPLY[@]} -eq 1 ]]; then 
+              case ${COMPREPLY[0]} in
+                  "--installation=" | "--columns=" )
+                      return 0
+                      ;;
+                  * )
+                      COMPREPLY[0]+=" "
+                      return 0
+                      ;;
+              esac
+          fi
+          return 0
+    fi
+
+    return 0
+} &&
+complete -F _flatpak_search fse
+
+# ex: ts=4 sw=4 et filetype=sh

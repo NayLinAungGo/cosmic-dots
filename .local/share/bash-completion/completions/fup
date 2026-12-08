@@ -1,0 +1,68 @@
+# flatpak update alias completion                      -*- shell-script -*-
+
+[ -z "$BASH_VERSION" ] && return
+
+_flatpak_update()
+{
+    local cur prev words cword
+    _init_completion -n := || return
+
+    if [[ "$cur" == *=* ]]; then
+        if [[ "$cur" == --arch=* ]]; then
+            COMPREPLY=( $(compgen -W '
+              aarch64 arm i386 x86_64
+            ' -- "${cur#--arch=}") )
+            return 0
+        fi
+        return 0
+    fi
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=( $( compgen -W '
+          -? -h --help
+          -u --user
+          --system
+          --installation=
+          --arch=
+          --subpath
+          --commit=
+          --no-deploy
+          --no-pull
+          --no-related
+          --no-deps
+          --app
+          --appstream
+          --runtime
+          --sideload-repo=
+          -y --assumeyes
+          --noninteractive
+          --force-remove
+          -v --verbose
+          --ostree-verbose
+          ' -- "$cur" ) )
+          compopt -o nospace
+
+          if [[ ${#COMPREPLY[@]} -eq 1 ]]; then 
+              case ${COMPREPLY[0]} in
+                  "--installation=" | "--arch=" | "--commit"= | "--sideload-repo=" )
+                      return 0
+                      ;;
+                  * )
+                      COMPREPLY[0]+=" "
+                      return 0
+                      ;;
+              esac
+          fi
+          return 0
+    fi
+
+    if [[ "$cur" == .* || "$cur" == /* || "$cur" == ~* ]]; then
+        _filedir "flatpakref"
+    else
+        COMPREPLY=( $( compgen -W "$(flatpak --columns=application list 2>/dev/null | tail +1)" -- "$cur" ) )
+    fi
+    return 0
+} &&
+complete -F _flatpak_update fup
+
+# ex: ts=4 sw=4 et filetype=sh
