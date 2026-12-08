@@ -5,6 +5,7 @@
     - vim ( editor )
     - mpv ( media viewer )
     - zathura ( document viewer )
+    - LaTeX ( typesetting )
     - and other programs I use
 
 - To be complaint with XDG Base Directory Specification:
@@ -14,6 +15,11 @@
 - dconf dumps:
     - Pop\!\_OS's uses dconf files for it's GNOME configurations
     - Useful dconf dumps relating to pop-shell configs, keybinds and gnome-terminal profile are stored in [`dconf`](/dconf)
+
+- shell completions:
+    - some custom bash completions in [`.local/share/bash-completion/completions`](/.local/share/bash-completion/completions)
+    - make use of more efficient compgen(s) especially for tlmgr
+    - works with package manager aliases as defined in [`.config/shell/aliasrc`](/.config/shell/aliasrc#command-abbreviations)
 
 ## Desktop background
 
